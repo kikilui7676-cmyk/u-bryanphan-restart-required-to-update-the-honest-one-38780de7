@@ -1,27 +1,23 @@
-"""A popup whose snooze button admits it is lying."""
-
+"""Write the honest restart notification, one line only."""
 import os
+from pathlib import Path
 
-COUNTDOWN = "09:59"
-CLOCK = "11:58pm"
-TABS = 40
-DOC = "thesis_FINAL_v9.docx"
-
-
-def popup_text():
-    buttons = "[Snooze] [Snooze but lying]"
-    scene = f"{CLOCK}, {TABS} unsaved tabs, and {DOC} just whispered, \"tell my story.\""
-    line = f"Restart in {COUNTDOWN}… {buttons} — {scene}"
-    assert len(line) <= 199
-    return line
+OPENING = '11:58pm: "Restart in 10:00 to install one (1) new emoji." '
+MIDDLE = "The rent form you're halfway through: \"Session expires in 9:59.\" "
+ENDING = "Tab 40 has the only copy of the confirmation code. It just refreshed."
 
 
-def emit():
-    target = os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.txt")
-    os.makedirs(os.path.dirname(target), exist_ok=True)
-    with open(target, "wb") as fh:
-        fh.write((popup_text() + "\n").encode("utf-8"))
+def entry_text():
+    return OPENING + MIDDLE + ENDING + "\n"
+
+
+def main():
+    target = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    out = Path(target)
+    out.mkdir(parents=True, exist_ok=True)
+    payload = entry_text().encode("utf-8")
+    (out / "entry.txt").write_bytes(payload)
 
 
 if __name__ == "__main__":
-    emit()
+    main()
